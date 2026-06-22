@@ -29,7 +29,7 @@ app.use("/api/admin", require("./routes/admin"));
 
 if (isProd) {
   app.use(express.static(path.join(__dirname, "../client/dist")));
-  app.get("*", (req, res) => {
+  app.use((req, res) => {
     if (!req.path.startsWith("/api")) {
       res.sendFile(path.join(__dirname, "../client/dist/index.html"));
     }
