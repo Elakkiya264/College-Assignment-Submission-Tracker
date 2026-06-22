@@ -5,10 +5,8 @@ const path = require("path");
 
 const app = express();
 
-const isNetlify = !!process.env.NETLIFY;
-
 app.use(cors({
-  origin: isNetlify ? false : "http://localhost:5173",
+  origin: "http://localhost:5173",
   credentials: true
 }));
 app.use(express.json());
@@ -18,32 +16,16 @@ app.use(
     secret: "college-assignment-secret",
     resave: false,
     saveUninitialized: false,
-    cookie: { httpOnly: true, sameSite: "lax", secure: isNetlify }
+    cookie: { httpOnly: true, sameSite: "lax" }
   })
 );
-
-// In production (Netlify), serve the built client static files
-if (isNetlify) {
-  app.use(express.static(path.join(__dirname, "..", "client", "dist")));
-}
 
 app.use("/api/auth", require("./routes/auth"));
 app.use("/api/teacher", require("./routes/teacher"));
 app.use("/api/student", require("./routes/student"));
 app.use("/api/admin", require("./routes/admin"));
 
-// SPA fallback for Netlify (serves index.html for non-API routes)
-if (isNetlify) {
-  app.get("*", (req, res) => {
-    res.sendFile(path.join(__dirname, "..", "client", "dist", "index.html"));
-  });
-}
-
-if (!isNetlify) {
-  const PORT = 3001;
-  app.listen(PORT, () => {
-    console.log(`API Server running on http://localhost:${PORT}`);
-  });
-}
-
-module.exports = app;
+const PORT = 3001;
+app.listen(PORT, () => {
+  console.log(`API Server running on http://localhost:${PORT}`);
+});
