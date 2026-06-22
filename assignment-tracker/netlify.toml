@@ -1,5 +1,4 @@
 [build]
-  base = "assignment-tracker"
   command = "npm ci && cd client && npm ci && npm run build"
   publish = "client/dist"
   functions = "netlify/functions"
